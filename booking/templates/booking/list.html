@@ -1,0 +1,43 @@
+<h1>Мои бронирования</h1>
+
+<p>Вы вошли как: {{ request.user.username }}</p>
+<form method="post" action="{% url 'logout' %}">
+  {% csrf_token %}
+  <button type="submit">Выйти</button>
+</form>
+
+<a href="{% url 'reservation_create' %}">Создать бронь</a>
+
+<form method="get">
+  {{ filter_form.as_p }}
+  <button type="submit">Показать</button>
+  <a href="{% url 'reservation_list' %}">Сбросить фильтр</a>
+</form>
+
+{% for item in items %}
+  <div>
+    <p>
+      {{ item.equipment.name }}: {{ item.start }} — {{ item.end }}
+    </p>
+
+    {% if item.confirmed %}
+      <p>Статус: подтверждена</p>
+
+      <form method="post" action="{% url 'reservation_cancel' item.pk %}">
+        {% csrf_token %}
+        <button type="submit">Отменить</button>
+      </form>
+    {% else %}
+      <p>Статус: отменена</p>
+    {% endif %}
+
+    <a href="{% url 'reservation_edit' item.pk %}">Изменить</a>
+
+    <form method="post" action="{% url 'reservation_delete' item.pk %}">
+      {% csrf_token %}
+      <button type="submit">Удалить</button>
+    </form>
+  </div>
+{% empty %}
+  <p>Бронирования не найдены.</p>
+{% endfor %}
